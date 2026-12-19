@@ -1,7 +1,5 @@
 import './style.css';
-
-const mercury = { period: 88, semiMajorKm: 57_909_050, eccentricity: 0.2056, muSun: 1.3271244e11, perihelionAU: 0.307, aphelionAU: 0.467 };
-const AU_KM = 149_597_870.7;
+import { mercury, AU_KM, orbitState } from './orbit';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 
 app.innerHTML = `
@@ -16,13 +14,12 @@ const dayLabel = document.querySelector<HTMLElement>('#dayLabel')!;
 const distanceLabel = document.querySelector<HTMLElement>('#distance')!;
 const speedLabel = document.querySelector<HTMLElement>('#speed')!;
 const locale = (n: number, digits = 2) => n.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-function solveEccentricAnomaly(mean: number): number { let e = mean; for (let i = 0; i < 8; i++) e -= (e - mercury.eccentricity * Math.sin(e) - mean) / (1 - mercury.eccentricity * Math.cos(e)); return e; }
 function updateOrbit() {
-  const day = Number(slider.value); const mean = (day / mercury.period) * Math.PI * 2; const anomaly = solveEccentricAnomaly(mean);
-  const a = mercury.semiMajorKm; const e = mercury.eccentricity; const r = a * (1 - e * Math.cos(anomaly));
+  const day = Number(slider.value);
+  const { anomaly, distanceKm: r, velocityKmS: velocity } = orbitState(day);
+  const e = mercury.eccentricity;
   const x = 345 + 230 * (Math.cos(anomaly) - e);
   const y = 180 + 112 * Math.sin(anomaly);
-  const velocity = Math.sqrt(mercury.muSun * (2 / r - 1 / a));
   positionDot.setAttribute('cx', String(x)); positionDot.setAttribute('cy', String(y));
   dayLabel.innerHTML = `Dia ${String(day + 1).padStart(2, '0')} <small>/ 88</small>`;
   distanceLabel.innerHTML = `${locale(r / AU_KM)} <small>UA</small>`;
